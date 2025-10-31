@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Birthday Countdown</title>
+  <style>
+    :root {
+      --bg: #f7f7f7;
+      --fg: #0b0b0b;
+      --muted: #6b6b6b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      background: var(--bg);
+      color: var(--fg);
+      padding: 24px;
+    }
+    .card {
+      text-align: center;
+      padding: 28px 22px;
+    }
+    h1 {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+    .countdown {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      align-items: center;
+      font-weight: 700;
+    }
+    .segment {
+      width: 100px;
+      height: 100px;
+      border-radius: 10px;
+      background: white;
+      box-shadow: 0 6px 18px rgba(10,10,10,0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .number { font-size: 38px; }
+    .label { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    @media (max-width: 420px) {
+      .segment { width: 70px; height: 70px; }
+      .number { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Time left until my next birthday:</h1>
+    <div class="countdown">
+      <div class="segment"><div class="number" id="days">--</div><div class="label">Days</div></div>
+      <div class="segment"><div class="number" id="hours">--</div><div class="label">Hours</div></div>
+      <div class="segment"><div class="number" id="minutes">--</div><div class="label">Minutes</div></div>
+      <div class="segment"><div class="number" id="seconds">--</div><div class="label">Seconds</div></div>
+    </div>
+  </main>
+
+  <script>
+    const $days = document.getElementById('days');
+    const $hours = document.getElementById('hours');
+    const $minutes = document.getElementById('minutes');
+    const $seconds = document.getElementById('seconds');
+    const title = document.querySelector('h1');
+
+    function getNextBirthday() {
+      const now = new Date();
+      let year = now.getFullYear();
+      const birthday = new Date(year, 9, 23); // 23 October (month = 9)
+      if (now > birthday) year++;
+      return new Date(year, 9, 23);
+    }
+
+    let target = getNextBirthday();
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function update() {
+      const now = new Date();
+      let diff = Math.floor((target - now) / 1000);
+
+      if (diff <= 0) {
+        document.querySelector('.countdown').style.display = 'none';
+        title.textContent = '';
+        clearInterval(timer);
+        return;
+      }
+
+      const days = Math.floor(diff / 86400);
+      diff %= 86400;
+      const hours = Math.floor(diff / 3600);
+      diff %= 3600;
+      const minutes = Math.floor(diff / 60);
+      const seconds = diff % 60;
+
+      $days.textContent = pad(days);
+      $hours.textContent = pad(hours);
+      $minutes.textContent = pad(minutes);
+      $seconds.textContent = pad(seconds);
+    }
+
+    update();
+    const timer = setInterval(update, 1000);
+  </script>
+</body>
+</html>
